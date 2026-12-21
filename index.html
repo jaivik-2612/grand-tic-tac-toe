@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Grand Tic Tac Toe</title>
+  <meta name="claude:search" content="Grand Tic Tac Toe is a phone game: a big tic tac toe board made of nine small boards, played in rounds where each player marks one cell per open big square. Learn it in a guided tutorial game, then play against the computer at three levels or pass the phone to a friend, with an optional turn timer. Bright marigold board game look with red X and blue O marks, an animated menu and an illustrated how-to-play guide. Similar to ultimate tic tac toe and other strategy board games.">
+  <meta name="description" content="Grand Tic Tac Toe: nine tic tac toe boards in one, played in rounds.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Grand Tic Tac Toe">
+  <meta name="theme-color" content="#FFC233">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <style>
+    html, body { margin: 0; height: 100%; background: #FFC233; overscroll-behavior: none; }
+    #loading { position: fixed; inset: 0; display: grid; place-items: center; font: 700 20px/1.3 system-ui, sans-serif; color: #231942; text-align: center; }
+    #loading b { display: block; font-size: 34px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div id="loading"><div><b>Grand Tic Tac Toe</b><span id="lp">Loading the game…</span></div></div>
+  <script>
+    // Tiny synth for the game's sounds (Flutter calls window.mttSound).
+    window.mttSound = (() => {
+      let ctx;
+      const ac = () => {
+        if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ctx = new A(); }
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      };
+      const tone = (f, at, dur, type, vol, slide) => {
+        const c = ac(); if (!c) return;
+        const t0 = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, t0);
+        if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+      };
+      const S = {
+        x: () => tone(560, 0, 0.12, 'triangle', 0.3, 760),
+        o: () => tone(420, 0, 0.12, 'triangle', 0.3, 320),
+        square: () => [523, 659, 784].forEach((f, i) => tone(f, i * 0.07, 0.2, 'square', 0.07)),
+        round: () => { tone(330, 0, 0.1, 'sine', 0.22); tone(495, 0.09, 0.16, 'sine', 0.22); },
+        win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.24, 'square', 0.07)),
+        lose: () => [392, 330, 262].forEach((f, i) => tone(f, i * 0.17, 0.28, 'triangle', 0.25)),
+        tap: () => tone(880, 0, 0.05, 'sine', 0.12),
+        tick: () => tone(1200, 0, 0.04, 'square', 0.05),
+        timeout: () => { tone(300, 0, 0.12, 'sawtooth', 0.07); tone(220, 0.12, 0.18, 'sawtooth', 0.07); },
+        coach: () => { tone(660, 0, 0.08, 'sine', 0.15); tone(880, 0.08, 0.12, 'sine', 0.15); },
+        nope: () => tone(150, 0, 0.14, 'sawtooth', 0.06),
+      };
+      return name => { try { S[name] && S[name](); } catch (e) {} };
+    })();
+    // Device storage for small settings, such as whether the tutorial is done.
+    window.ttwStoreGet = k => { try { return localStorage.getItem('ttw.' + k); } catch (e) { return null; } };
+    window.ttwStoreSet = (k, v) => { try { localStorage.setItem('ttw.' + k, v); } catch (e) {} };
+    window.addEventListener('flutter-first-frame', () => { const l = document.getElementById('loading'); if (l) l.remove(); });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
